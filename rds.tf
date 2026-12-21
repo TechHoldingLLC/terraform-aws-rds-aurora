@@ -15,8 +15,6 @@ locals {
   reader_instance_parameter_group = length(var.reader_instance_custom_parameters) > 0 ? aws_db_parameter_group.reader_instance[0].name : "default.${local.family}"
   port                            = var.engine == "aurora-postgresql" ? 5432 : 3306
   db_subnet_group_name            = var.db_subnet_group_name != "" ? var.db_subnet_group_name : aws_db_subnet_group.rds[0].id
-  create_writer                   = var.writer_count > 0
-  reader_count                    = var.reader_count
 }
 
 #tfsec:ignore:aws-rds-encrypt-cluster-storage-data
