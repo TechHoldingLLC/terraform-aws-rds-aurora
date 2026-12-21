@@ -46,16 +46,28 @@ variable "enabled_cloudwatch_logs_exports" {
   default     = []
 }
 
-variable "instance_count" {
-  description = "Minimum instance for scaling"
+variable "writer_count" {
+  description = "Writer instance count."
   type        = number
   default     = 0
 }
 
-variable "instance_class" {
-  description = "RDS instance class"
+variable "writer_instance_class" {
+  description = "Writer instance class"
   type        = string
   default     = "db.t3.medium"
+}
+
+variable "reader_instance_class" {
+  description = "Reader instance class"
+  type        = string
+  default     = "db.t3.medium"
+}
+
+variable "reader_count" {
+  description = "Reader instance count."
+  type        = number
+  default     = 0
 }
 
 variable "master_username" {
@@ -121,8 +133,14 @@ variable "cloudwatch_log_group_retention_in_days" {
   default     = 30
 }
 
-variable "instance_custom_parameters" {
-  description = "RDS db custom parameter group"
+variable "writer_instance_custom_parameters" {
+  description = "RDS db custom parameter group for writer instance(s). Defaults to the engine's default parameter group when not set."
+  type        = list(any)
+  default     = []
+}
+
+variable "reader_instance_custom_parameters" {
+  description = "RDS db custom parameter group for reader instance(s). Defaults to the engine's default parameter group when not set."
   type        = list(any)
   default     = []
 }

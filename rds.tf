@@ -9,11 +9,14 @@ data "aws_kms_key" "rds" {
 }
 
 locals {
-  family                   = var.engine == "aurora-postgresql" ? "${var.engine}${split(".", var.engine_version)[0]}" : join("", [var.engine, var.engine_version])
-  cluster_parameter_group  = length(var.cluster_custom_parameters) > 0 ? aws_rds_cluster_parameter_group.cluster[0].name : "default.${local.family}"
-  instance_parameter_group = length(var.instance_custom_parameters) > 0 ? aws_db_parameter_group.instance[0].name : "default.${local.family}"
-  port                     = var.engine == "aurora-postgresql" ? 5432 : 3306
-  db_subnet_group_name     = var.db_subnet_group_name != "" ? var.db_subnet_group_name : aws_db_subnet_group.rds[0].id
+  family                          = var.engine == "aurora-postgresql" ? "${var.engine}${split(".", var.engine_version)[0]}" : join("", [var.engine, var.engine_version])
+  cluster_parameter_group         = length(var.cluster_custom_parameters) > 0 ? aws_rds_cluster_parameter_group.cluster[0].name : "default.${local.family}"
+  writer_instance_parameter_group = length(var.writer_instance_custom_parameters) > 0 ? aws_db_parameter_group.writer_instance[0].name : "default.${local.family}"
+  reader_instance_parameter_group = length(var.reader_instance_custom_parameters) > 0 ? aws_db_parameter_group.reader_instance[0].name : "default.${local.family}"
+  port                            = var.engine == "aurora-postgresql" ? 5432 : 3306
+  db_subnet_group_name            = var.db_subnet_group_name != "" ? var.db_subnet_group_name : aws_db_subnet_group.rds[0].id
+  create_writer                   = var.writer_count > 0
+  reader_count                    = var.reader_count
 }
 
 #tfsec:ignore:aws-rds-encrypt-cluster-storage-data
@@ -48,7 +51,7 @@ resource "aws_rds_cluster" "db" {
   performance_insights_kms_key_id       = var.performance_insights_enabled && var.performance_insights_kms_key_id == "" ? data.aws_kms_key.rds.arn : var.performance_insights_kms_key_id
 
   dynamic "serverlessv2_scaling_configuration" {
-    for_each = var.instance_class == "db.serverless" ? [1] : []
+    for_each = var.writer_instance_class == "db.serverless" || var.reader_instance_class == "db.serverless" ? [1] : []
 
     content {
       max_capacity = var.max_capacity
@@ -75,12 +78,12 @@ resource "aws_rds_cluster" "db" {
 
 #tfsec:ignore:aws-rds-enable-performance-insights
 resource "aws_rds_cluster_instance" "db" {
-  count                      = var.instance_count
+  count                      = var.writer_count
   identifier                 = "${aws_rds_cluster.db.id}-${count.index + 1}"
   cluster_identifier         = aws_rds_cluster.db.id
-  instance_class             = var.instance_class
+  instance_class             = var.writer_instance_class
   db_subnet_group_name       = local.db_subnet_group_name
-  db_parameter_group_name    = local.instance_parameter_group
+  db_parameter_group_name    = local.writer_instance_parameter_group
   engine                     = aws_rds_cluster.db.engine
   engine_version             = aws_rds_cluster.db.engine_version
   auto_minor_version_upgrade = var.auto_minor_version_upgrade
@@ -90,6 +93,26 @@ resource "aws_rds_cluster_instance" "db" {
   ## Enhanced monitoring
   monitoring_interval = var.enhanced_monitoring_interval
   monitoring_role_arn = var.enhanced_monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
+}
+
+resource "aws_rds_cluster_instance" "reader" {
+  count                      = var.reader_count
+  identifier                 = "${aws_rds_cluster.db.id}-reader-${count.index + 1}"
+  cluster_identifier         = aws_rds_cluster.db.id
+  instance_class             = var.reader_instance_class
+  db_subnet_group_name       = local.db_subnet_group_name
+  db_parameter_group_name    = local.reader_instance_parameter_group
+  engine                     = aws_rds_cluster.db.engine
+  engine_version             = aws_rds_cluster.db.engine_version
+  auto_minor_version_upgrade = var.auto_minor_version_upgrade
+  publicly_accessible        = var.publicly_accessible
+  ca_cert_identifier         = var.certificate_identifier
+
+  ## Enhanced monitoring
+  monitoring_interval = var.enhanced_monitoring_interval
+  monitoring_role_arn = var.enhanced_monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
+
+  depends_on = [aws_rds_cluster_instance.db]
 }
 
 resource "aws_db_subnet_group" "rds" {
@@ -117,14 +140,30 @@ resource "aws_rds_cluster_parameter_group" "cluster" {
   }
 }
 
-## Custom instance/db parameter group
-resource "aws_db_parameter_group" "instance" {
-  count  = length(var.instance_custom_parameters) > 0 ? 1 : 0
-  name   = "${var.name}-${var.engine}-instance-custom"
+## Custom writer instance/db parameter group
+resource "aws_db_parameter_group" "writer_instance" {
+  count  = length(var.writer_instance_custom_parameters) > 0 ? 1 : 0
+  name   = "${var.name}-${var.engine}-writer-instance-custom"
   family = local.family
 
   dynamic "parameter" {
-    for_each = var.instance_custom_parameters
+    for_each = var.writer_instance_custom_parameters
+    content {
+      apply_method = parameter.value.apply_method
+      name         = parameter.value.name
+      value        = parameter.value.value
+    }
+  }
+}
+
+## Custom reader instance/db parameter group
+resource "aws_db_parameter_group" "reader_instance" {
+  count  = length(var.reader_instance_custom_parameters) > 0 ? 1 : 0
+  name   = "${var.name}-${var.engine}-reader-instance-custom"
+  family = local.family
+
+  dynamic "parameter" {
+    for_each = var.reader_instance_custom_parameters
     content {
       apply_method = parameter.value.apply_method
       name         = parameter.value.name

@@ -11,8 +11,10 @@ module "rds_aurora_postgresql" {
   master_username                 = "username"
   master_password                 = "password"
   database_name                   = "api"  # Only alphanumeric and underscore are allowed
-  instance_class                  = "db.t3.medium"
-  instance_count                  = 1 ## more than one for failover
+  writer_instance_class           = "db.t3.medium"
+  writer_count                    = 1 ## more than one for failover
+  reader_instance_class           = "db.t3.medium"
+  reader_count                    = 1 ## number of read replicas
   backup_retention_period         = 1
   backup_window                   = "02:00-03:00"
   maintenance_window              = "sun:05:00-sun:06:00"
@@ -41,11 +43,20 @@ module "rds_aurora_postgresql" {
     value        = "value"
   }]
 
-  instance_custom_parameters = [
+  # Falls back to the engine's default db parameter group for each role when not set.
+  writer_instance_custom_parameters = [
     # https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithParamGroups.html
     # Parameters are either static or dynamic.
     # Static: When you change a static parameter and save the DB cluster parameter group, the parameter change takes effect after you manually reboot 
     # Dynamic: When you change a dynamic parameter, by default the parameter change is applied to your DB cluster immediately, without requiring a reboot
+    {
+      apply_method = "pending-reboot"
+      name         = "parameter"
+      value        = "value"
+    }
+  ]
+
+  reader_instance_custom_parameters = [
     {
       apply_method = "pending-reboot"
       name         = "parameter"
@@ -69,7 +80,7 @@ Following values will change, rest of the code will be same as above.
   vpc_security_group_ids = [module.sg_aurora_mysql.id]
 ```
 
-## Create RDS instances with serverless instance_class for `aurora-mysql`
+## Create RDS instances with serverless writer/reader instance class for `aurora-mysql`
 Database capacity is measured in Aurora Capacity Units (ACUs). 1 ACU provides 2 GiB of memory and corresponding compute and networking.
 ```
 module "rds_serverless" {
@@ -80,8 +91,10 @@ module "rds_serverless" {
   master_username                 = "username"
   master_password                 = "password"
   database_name                   = "api" # Only alphanumeric and underscore are allowed
-  instance_class                  = "db.serverless"
-  instance_count                  = 1 ## more than one for failover
+  writer_instance_class           = "db.serverless"
+  writer_count                    = 1 ## more than one for failover
+  reader_instance_class           = "db.serverless"
+  reader_count                    = 1 ## number of read replicas
   backup_retention_period         = 1
   backup_window                   = "02:00-03:00"
   maintenance_window              = "sun:05:00-sun:06:00"
@@ -114,11 +127,20 @@ module "rds_serverless" {
     value        = "value"
   }]
 
-  instance_custom_parameters = [
+  # Falls back to the engine's default db parameter group for each role when not set.
+  writer_instance_custom_parameters = [
     # https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithParamGroups.html
     # Parameters are either static or dynamic.
     # Static: When you change a static parameter and save the DB cluster parameter group, the parameter change takes effect after you manually reboot 
     # Dynamic: When you change a dynamic parameter, by default the parameter change is applied to your DB cluster immediately, without requiring a reboot
+    {
+      apply_method = "pending-reboot"
+      name         = "parameter"
+      value        = "value"
+    }
+  ]
+
+  reader_instance_custom_parameters = [
     {
       apply_method = "pending-reboot"
       name         = "parameter"
@@ -131,7 +153,7 @@ module "rds_serverless" {
 }
 ```
 
-## Create RDS instances with serverless instance_class for `aurora-postgresql`
+## Create RDS instances with serverless writer/reader instance class for `aurora-postgresql`
 Following values will change, rest of the code will be same as above.
 ```
   engine                          = "aurora-postgresql"
@@ -143,7 +165,7 @@ Following values will change, rest of the code will be same as above.
 ```
 
 ## Create RDS when engine_mode is serverless for `aurora-postgresql`
-The command to check availability of which version of engine is engine_mode = serverless compatible is `aws rds describe-db-engine-versions --engine <engine> --filters Name=engine-mode,Values=serverless --output text --query "DBEngineVersions[].EngineVersion" --profile <profile-name>`. Instance_count and enabled_cloudwatch_logs_exports are not supported for serverless engine_mode.
+The command to check availability of which version of engine is engine_mode = serverless compatible is `aws rds describe-db-engine-versions --engine <engine> --filters Name=engine-mode,Values=serverless --output text --query "DBEngineVersions[].EngineVersion" --profile <profile-name>`. writer_count, reader_count and enabled_cloudwatch_logs_exports are not supported for serverless engine_mode.
 For `aurora-postgresql`, value for maximum_capacity and minimum_capacity starts with 2. 
 ```
 module "rds_engine_mode_serverless" {
@@ -185,11 +207,20 @@ module "rds_engine_mode_serverless" {
   ## Security group rules
   vpc_security_group_ids = [module.sg_aurora_postgresql.id]
 
-  instance_custom_parameters = [
+  # Falls back to the engine's default db parameter group for each role when not set.
+  writer_instance_custom_parameters = [
     # https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithParamGroups.html
     # Parameters are either static or dynamic.
     # Static: When you change a static parameter and save the DB cluster parameter group, the parameter change takes effect after you manually reboot 
     # Dynamic: When you change a dynamic parameter, by default the parameter change is applied to your DB cluster immediately, without requiring a reboot
+    {
+      apply_method = "pending-reboot"
+      name         = "parameter"
+      value        = "value"
+    }
+  ]
+
+  reader_instance_custom_parameters = [
     {
       apply_method = "pending-reboot"
       name         = "parameter"
