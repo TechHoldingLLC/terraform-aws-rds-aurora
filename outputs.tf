@@ -37,5 +37,36 @@ output "cluster_arn" {
 }
 
 output "instance_arns" {
-  value = var.instance_count > 0 ? aws_rds_cluster_instance.db.*.arn : null
+  description = "ARNs of all cluster instances (writer first, followed by readers). Preserved for backward compatibility."
+  value       = var.writer_count > 0 || var.reader_count > 0 ? concat(aws_rds_cluster_instance.db[*].arn, aws_rds_cluster_instance.reader[*].arn) : null
+}
+
+output "writer_instance_identifier" {
+  description = "Identifier of the writer instance."
+  value       = var.writer_count > 0 ? aws_rds_cluster_instance.db[0].id : null
+}
+
+output "writer_instance_arn" {
+  description = "ARN of the writer instance."
+  value       = var.writer_count > 0 ? aws_rds_cluster_instance.db[0].arn : null
+}
+
+output "writer_instance_endpoint" {
+  description = "Endpoint of the writer instance."
+  value       = var.writer_count > 0 ? aws_rds_cluster_instance.db[0].endpoint : null
+}
+
+output "reader_instance_identifiers" {
+  description = "Identifiers of the reader instance(s)."
+  value       = var.reader_count > 0 ? aws_rds_cluster_instance.reader[*].id : null
+}
+
+output "reader_instance_arns" {
+  description = "ARNs of the reader instance(s)."
+  value       = var.reader_count > 0 ? aws_rds_cluster_instance.reader[*].arn : null
+}
+
+output "reader_instance_endpoints" {
+  description = "Endpoints of the reader instance(s)."
+  value       = var.reader_count > 0 ? aws_rds_cluster_instance.reader[*].endpoint : null
 }
