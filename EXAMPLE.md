@@ -12,9 +12,9 @@ module "rds_aurora_postgresql" {
   master_password                 = "password"
   database_name                   = "api"  # Only alphanumeric and underscore are allowed
   writer_instance_class           = "db.t3.medium"
-  writer_count                    = 1 ## more than one for failover
+  writer_instance_count           = 1 ## more than one for failover
   reader_instance_class           = "db.t3.medium"
-  reader_count                    = 1 ## number of read replicas
+  reader_instance_count           = 1 ## number of read replicas
   backup_retention_period         = 1
   backup_window                   = "02:00-03:00"
   maintenance_window              = "sun:05:00-sun:06:00"
@@ -92,9 +92,9 @@ module "rds_serverless" {
   master_password                 = "password"
   database_name                   = "api" # Only alphanumeric and underscore are allowed
   writer_instance_class           = "db.serverless"
-  writer_count                    = 1 ## more than one for failover
+  writer_instance_count           = 1 ## more than one for failover
   reader_instance_class           = "db.serverless"
-  reader_count                    = 1 ## number of read replicas
+  reader_instance_count           = 1 ## number of read replicas
   backup_retention_period         = 1
   backup_window                   = "02:00-03:00"
   maintenance_window              = "sun:05:00-sun:06:00"
@@ -165,7 +165,7 @@ Following values will change, rest of the code will be same as above.
 ```
 
 ## Create RDS when engine_mode is serverless for `aurora-postgresql`
-The command to check availability of which version of engine is engine_mode = serverless compatible is `aws rds describe-db-engine-versions --engine <engine> --filters Name=engine-mode,Values=serverless --output text --query "DBEngineVersions[].EngineVersion" --profile <profile-name>`. writer_count, reader_count and enabled_cloudwatch_logs_exports are not supported for serverless engine_mode.
+The command to check availability of which version of engine is engine_mode = serverless compatible is `aws rds describe-db-engine-versions --engine <engine> --filters Name=engine-mode,Values=serverless --output text --query "DBEngineVersions[].EngineVersion" --profile <profile-name>`. writer_instance_count, reader_instance_count and enabled_cloudwatch_logs_exports are not supported for serverless engine_mode.
 For `aurora-postgresql`, value for maximum_capacity and minimum_capacity starts with 2. 
 ```
 module "rds_engine_mode_serverless" {

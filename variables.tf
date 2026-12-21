@@ -46,7 +46,7 @@ variable "enabled_cloudwatch_logs_exports" {
   default     = []
 }
 
-variable "writer_count" {
+variable "writer_instance_count" {
   description = "Writer instance count."
   type        = number
   default     = 0
@@ -64,7 +64,7 @@ variable "reader_instance_class" {
   default     = "db.t3.medium"
 }
 
-variable "reader_count" {
+variable "reader_instance_count" {
   description = "Reader instance count."
   type        = number
   default     = 0

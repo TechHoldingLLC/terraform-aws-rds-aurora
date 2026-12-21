@@ -75,8 +75,8 @@ resource "aws_rds_cluster" "db" {
 }
 
 #tfsec:ignore:aws-rds-enable-performance-insights
-resource "aws_rds_cluster_instance" "db" {
-  count                      = var.writer_count
+resource "aws_rds_cluster_instance" "writer" {
+  count                      = var.writer_instance_count
   identifier                 = "${aws_rds_cluster.db.id}-${count.index + 1}"
   cluster_identifier         = aws_rds_cluster.db.id
   instance_class             = var.writer_instance_class
@@ -94,7 +94,7 @@ resource "aws_rds_cluster_instance" "db" {
 }
 
 resource "aws_rds_cluster_instance" "reader" {
-  count                      = var.reader_count
+  count                      = var.reader_instance_count
   identifier                 = "${aws_rds_cluster.db.id}-reader-${count.index + 1}"
   cluster_identifier         = aws_rds_cluster.db.id
   instance_class             = var.reader_instance_class
@@ -110,7 +110,7 @@ resource "aws_rds_cluster_instance" "reader" {
   monitoring_interval = var.enhanced_monitoring_interval
   monitoring_role_arn = var.enhanced_monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
 
-  depends_on = [aws_rds_cluster_instance.db]
+  depends_on = [aws_rds_cluster_instance.writer]
 }
 
 resource "aws_db_subnet_group" "rds" {

@@ -25,8 +25,8 @@ No modules.
 | [aws_iam_role.enhanced_monitoring](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
 | [aws_iam_role_policy_attachment.enhanced_monitoring](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_rds_cluster.db](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster) | resource |
-| [aws_rds_cluster_instance.db](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster_instance) | resource |
 | [aws_rds_cluster_instance.reader](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster_instance) | resource |
+| [aws_rds_cluster_instance.writer](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster_instance) | resource |
 | [aws_rds_cluster_parameter_group.cluster](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster_parameter_group) | resource |
 | [aws_iam_policy_document.rds_trust_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_kms_key.rds](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/kms_key) | data source |
@@ -65,8 +65,8 @@ No modules.
 | <a name="input_performance_insights_retention_period"></a> [performance\_insights\_retention\_period](#input\_performance\_insights\_retention\_period) | The amount of time in days to retain Performance Insights data. Either 7 (7 days) or 731 (2 years). | `number` | `7` | no |
 | <a name="input_port"></a> [port](#input\_port) | RDS port | `number` | `null` | no |
 | <a name="input_publicly_accessible"></a> [publicly\_accessible](#input\_publicly\_accessible) | Publicaly accessible | `bool` | `false` | no |
-| <a name="input_reader_count"></a> [reader\_count](#input\_reader\_count) | Reader instance count. | `number` | `0` | no |
 | <a name="input_reader_instance_class"></a> [reader\_instance\_class](#input\_reader\_instance\_class) | Reader instance class | `string` | `"db.t3.medium"` | no |
+| <a name="input_reader_instance_count"></a> [reader\_instance\_count](#input\_reader\_instance\_count) | Reader instance count. | `number` | `0` | no |
 | <a name="input_reader_instance_custom_parameters"></a> [reader\_instance\_custom\_parameters](#input\_reader\_instance\_custom\_parameters) | RDS db custom parameter group for reader instance(s). Defaults to the engine's default parameter group when not set. | `list(any)` | `[]` | no |
 | <a name="input_replication_source_identifier"></a> [replication\_source\_identifier](#input\_replication\_source\_identifier) | ARN of a source DB cluster or DB instance if this DB cluster is to be created as a Read Replica. | `string` | `""` | no |
 | <a name="input_scaling_configuration"></a> [scaling\_configuration](#input\_scaling\_configuration) | scaling\_configuration configuration is only valid when engine\_mode is set to serverless | `map(any)` | `{}` | no |
@@ -74,8 +74,8 @@ No modules.
 | <a name="input_storage_encrypted"></a> [storage\_encrypted](#input\_storage\_encrypted) | Skip final snapshot | `bool` | `true` | no |
 | <a name="input_subnets"></a> [subnets](#input\_subnets) | RDS subnet group | `list(any)` | `[]` | no |
 | <a name="input_vpc_security_group_ids"></a> [vpc\_security\_group\_ids](#input\_vpc\_security\_group\_ids) | VPC security groups for RDS | `list(string)` | `[]` | no |
-| <a name="input_writer_count"></a> [writer\_count](#input\_writer\_count) | Writer instance count. | `number` | `0` | no |
 | <a name="input_writer_instance_class"></a> [writer\_instance\_class](#input\_writer\_instance\_class) | Writer instance class | `string` | `"db.t3.medium"` | no |
+| <a name="input_writer_instance_count"></a> [writer\_instance\_count](#input\_writer\_instance\_count) | Writer instance count. | `number` | `0` | no |
 | <a name="input_writer_instance_custom_parameters"></a> [writer\_instance\_custom\_parameters](#input\_writer\_instance\_custom\_parameters) | RDS db custom parameter group for writer instance(s). Defaults to the engine's default parameter group when not set. | `list(any)` | `[]` | no |
 
 ## Outputs
@@ -95,9 +95,6 @@ No modules.
 | <a name="output_reader_instance_arns"></a> [reader\_instance\_arns](#output\_reader\_instance\_arns) | ARNs of the reader instance(s). |
 | <a name="output_reader_instance_endpoints"></a> [reader\_instance\_endpoints](#output\_reader\_instance\_endpoints) | Endpoints of the reader instance(s). |
 | <a name="output_reader_instance_identifiers"></a> [reader\_instance\_identifiers](#output\_reader\_instance\_identifiers) | Identifiers of the reader instance(s). |
-| <a name="output_writer_instance_arn"></a> [writer\_instance\_arn](#output\_writer\_instance\_arn) | ARN of the writer instance. |
-| <a name="output_writer_instance_endpoint"></a> [writer\_instance\_endpoint](#output\_writer\_instance\_endpoint) | Endpoint of the writer instance. |
-| <a name="output_writer_instance_identifier"></a> [writer\_instance\_identifier](#output\_writer\_instance\_identifier) | Identifier of the writer instance. |
 
 ## License
 
